@@ -30,7 +30,7 @@ async def test_project(dut):
     await ClockCycles(dut.clk, 5)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 1)
-    await Timer(1, unit="ns")
+    await Timer(100, unit="ns")
 
     # Verify reset cleared result to 0
     assert (int(dut.uo_out.value) & 0x0F) == 0
@@ -51,9 +51,9 @@ async def test_project(dut):
         dut.ui_in.value = ui_val
         dut.uio_in.value = uio_val
 
-        # Wait for the rising clock edge plus 1 ns for non-blocking output to settle
+        # Wait for the rising clock edge plus 100 ns for gate-level delays to settle
         await ClockCycles(dut.clk, 1)
-        await Timer(1, unit="ns")
+        await Timer(100, unit="ns")
 
         actual = int(dut.uo_out.value) & 0x0F
         assert actual == expected, (
