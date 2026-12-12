@@ -6,9 +6,16 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles
 
 
+def pack_inputs(a: int, b: int, sel: int) -> tuple[int, int]:
+    """Pack 4-bit A, 4-bit B, and 2-bit sel (on uio_in[7:6])."""
+    ui_val = ((b & 0x0F) << 4) | (a & 0x0F)
+    uio_val = (sel & 0x03) << 6
+    return ui_val, uio_val
+
+
 @cocotb.test()
 async def test_project(dut):
-    dut._log.info("Start")
+    dut._log.info("Start ALU test")
 
     # Set the clock period to 10 us (100 KHz)
     clock = Clock(dut.clk, 10, unit="us")
@@ -20,21 +27,36 @@ async def test_project(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
+    await ClockCycles(dut.clk, 5)
     dut.rst_n.value = 1
-
-    dut._log.info("Test project behavior")
-
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
-
-    # Wait for one clock cycle to see the output values
     await ClockCycles(dut.clk, 1)
 
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
+    # Verify reset cleared result to 0
+    assert (int(dut.uo_out.value) & 0x0F) == 0
 
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+    test_cases = [
+        (0xA, 0xC, 0b00, 0xA & 0xC),          # AND
+        (0xA, 0xC, 0b01, 0xA | 0xC),          # OR
+        (0xA, 0xC, 0b10, 0xA ^ 0xC),          # XOR
+        (0x5, 0x0, 0b11, (~0x5) & 0x0F),      # NOT A (4-bit)
+        (0x3, 0x9, 0b00, 0x3 & 0x9),
+        (0x3, 0x9, 0b01, 0x3 | 0x9),
+        (0x3, 0x9, 0b10, 0x3 ^ 0x9),
+        (0xF, 0x0, 0b11, (~0xF) & 0x0F),
+    ]
+
+    for a, b, sel, expected in test_cases:
+        ui_val, uio_val = pack_inputs(a, b, sel)
+        dut.ui_in.value = ui_val
+        dut.uio_in.value = uio_val
+
+        # Registered output updates on the next rising clock edge
+        await ClockCycles(dut.clk, 1)
+
+        actual = int(dut.uo_out.value) & 0x0F
+        assert actual == expected, (
+            f"Mismatch for A={a:#x}, B={b:#x}, sel={sel:02b}: "
+            f"got {actual:#x}, expected {expected:#x}"
+        )
+
+    dut._log.info("All ALU tests passed!")
