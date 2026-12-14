@@ -11,5 +11,8 @@ This module (`tt_um_santhoshoff0001_alu`) implements a synchronous 4-bit bitwise
 - `uo_out[7:4]`, `uio_out[7:0]`, `uio_oe[7:0]`: Tied to `0`
 
 ## Verification & Results
-- `test/test.py` tests reset behavior and all four opcodes (`&`, `|`, `^`, `~`) across multiple input pairs using `cocotb`.
-- GitHub Actions `test`, `docs`, and `gds` workflows verified.
+- `test/test.py` tests reset behavior and all four opcodes (`&`, `|`, `^`, `~`) across multiple input pairs using `cocotb`, waiting a clock edge plus `100 ns` for gate-level delays to settle.
+- GitHub Actions `test`, `docs`, and `gds` (`gds`, `precheck`, `gl_test`, `viewer`) workflows all passed[cite: 8].
+
+![GitHub Actions Passing Checks](week1_actions.png)
+![SKY130 GDS Layout](week1_gds_layout.png)
