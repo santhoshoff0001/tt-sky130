@@ -1,18 +1,10 @@
-# Week 1: 4-Bit Bitwise ALU
+# Week 1 — RTL-to-GDSII Progress (`tt-sky130`)
 
-## Design Overview
-This module (`tt_um_santhoshoff0001_alu`) implements a synchronous 4-bit bitwise ALU with an active-low synchronous reset (`!rst_n`).
+* **Initial RTL Baseline:** Started with a 4-bit bitwise ALU (`tt_um_santhoshoff0001_alu`) and verified RTL/gate-level simulation and LibreLane GDSII generation.
+* **Design Update:** Replaced the top module with an `8x4` synchronous FIFO (`tt_um_santhoshoff0001_fifo`, `WIDTH=4`, `DEPTH=8`, `ADDR_W=3`) on a `1x1` tile, mapping `ui_in[3:0]` to data input, `uio_in[0]` to `wr_en`, `uio_in[1]` to `rd_en`, `uo_out[3:0]` to read data, `uo_out[4]` to `empty`, and `uo_out[5]` to `full`.
+* **Verification (`test/test.py`):** Checked active-low reset behavior, `empty` and `full` flag assertions, eight sequential writes, and FIFO read ordering.
+* **CI & Physical Layout:** Tracked workflow runs and GDSII output using `week1_actions.png` and `gds_render.png`.
 
-## Pinout
-- `ui_in[3:0]` (`A0`–`A3`): 4-bit operand A
-- `ui_in[7:4]` (`B0`–`B3`): 4-bit operand B
-- `uio_in[7:6]` (`SEL0`, `SEL1`): Opcode select (`00` = `A & B`, `01` = `A | B`, `10` = `A ^ B`, `11` = `~A`)
-- `uo_out[3:0]` (`RES0`–`RES3`): 4-bit registered result
-- `uo_out[7:4]`, `uio_out[7:0]`, `uio_oe[7:0]`: Tied to `0`
+![GitHub Actions Workflow Status](week1_actions.png)
 
-## Verification & Results
-- `test/test.py` tests reset behavior and all four opcodes (`&`, `|`, `^`, `~`) across multiple input pairs using `cocotb`, waiting a clock edge plus `100 ns` for gate-level delays to settle.
-- GitHub Actions `test`, `docs`, and `gds` (`gds`, `precheck`, `gl_test`, `viewer`) workflows all passed[cite: 8].
-
-![GitHub Actions Passing Checks](week1_actions.png)
-![SKY130 GDS Layout](week1_gds_layout.png)
+![SKY130 GDSII Layout Render](gds_render.png)
