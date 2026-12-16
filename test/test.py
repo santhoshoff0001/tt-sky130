@@ -6,23 +6,14 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, Timer
 
 
-def pack_inputs(a: int, b: int, sel: int) -> tuple[int, int]:
-    """Pack 4-bit A, 4-bit B, and 2-bit sel (on uio_in[7:6])."""
-    ui_val = ((b & 0x0F) << 4) | (a & 0x0F)
-    uio_val = (sel & 0x03) << 6
-    return ui_val, uio_val
-
-
 @cocotb.test()
 async def test_project(dut):
-    dut._log.info("Start ALU test")
+    dut._log.info("Start 8x4 FIFO test")
 
-    # Set the clock period to 10 us (100 KHz)
     clock = Clock(dut.clk, 10, unit="us")
     cocotb.start_soon(clock.start())
 
     # Reset
-    dut._log.info("Reset")
     dut.ena.value = 1
     dut.ui_in.value = 0
     dut.uio_in.value = 0
@@ -32,33 +23,37 @@ async def test_project(dut):
     await ClockCycles(dut.clk, 1)
     await Timer(100, unit="ns")
 
-    # Verify reset cleared result to 0
-    assert (int(dut.uo_out.value) & 0x0F) == 0
+    uo = int(dut.uo_out.value)
+    assert (uo >> 4) & 1 == 1, "Expected empty flag high after reset"
+    assert (uo >> 5) & 1 == 0, "Expected full flag low after reset"
 
-    test_cases = [
-        (0xA, 0xC, 0b00, 0xA & 0xC),          # AND
-        (0xA, 0xC, 0b01, 0xA | 0xC),          # OR
-        (0xA, 0xC, 0b10, 0xA ^ 0xC),          # XOR
-        (0x5, 0x0, 0b11, (~0x5) & 0x0F),      # NOT A (4-bit)
-        (0x3, 0x9, 0b00, 0x3 & 0x9),
-        (0x3, 0x9, 0b01, 0x3 | 0x9),
-        (0x3, 0x9, 0b10, 0x3 ^ 0x9),
-        (0xF, 0x0, 0b11, (~0xF) & 0x0F),
-    ]
-
-    for a, b, sel, expected in test_cases:
-        ui_val, uio_val = pack_inputs(a, b, sel)
-        dut.ui_in.value = ui_val
-        dut.uio_in.value = uio_val
-
-        # Wait for the rising clock edge plus 100 ns for gate-level delays to settle
+    # Write 8 values until full
+    values = [0x1, 0x3, 0x5, 0x7, 0x9, 0xB, 0xD, 0xF]
+    for val in values:
+        dut.ui_in.value = val & 0x0F
+        dut.uio_in.value = 0b01  # wr_en = 1, rd_en = 0
         await ClockCycles(dut.clk, 1)
         await Timer(100, unit="ns")
 
-        actual = int(dut.uo_out.value) & 0x0F
-        assert actual == expected, (
-            f"Mismatch for A={a:#x}, B={b:#x}, sel={sel:02b}: "
-            f"got {actual:#x}, expected {expected:#x}"
-        )
+    # Stop writing and verify full flag
+    dut.uio_in.value = 0b00
+    await Timer(10, unit="ns")
+    uo = int(dut.uo_out.value)
+    assert (uo >> 5) & 1 == 1, "Expected full flag high after 8 writes"
+    assert (uo >> 4) & 1 == 0, "Expected empty flag low when full"
 
-    dut._log.info("All ALU tests passed!")
+    # Read all 8 values back in FIFO order
+    for expected in values:
+        dut.uio_in.value = 0b10  # wr_en = 0, rd_en = 1
+        await ClockCycles(dut.clk, 1)
+        await Timer(100, unit="ns")
+        actual = int(dut.uo_out.value) & 0x0F
+        assert actual == expected, f"Expected {expected:#x}, got {actual:#x}"
+
+    # Stop reading and verify empty flag
+    dut.uio_in.value = 0b00
+    await Timer(10, unit="ns")
+    uo = int(dut.uo_out.value)
+    assert (uo >> 4) & 1 == 1, "Expected empty flag high after draining FIFO"
+
+    dut._log.info("All FIFO tests passed!")
