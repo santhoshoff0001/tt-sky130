@@ -42,9 +42,9 @@ async def test_project(dut):
     assert (uo >> 5) & 1 == 1, "Expected full flag high after 8 writes"
     assert (uo >> 4) & 1 == 0, "Expected empty flag low when full"
 
-    # Read all 8 values back in FIFO order (1-cycle pipelined uo_out[3:0])
+    # Read all 8 values back in FIFO order (2-cycle total latency: rd_data_q + rd_pipe_q)
     dut.uio_in.value = 0b10  # wr_en = 0, rd_en = 1
-    await ClockCycles(dut.clk, 1)
+    await ClockCycles(dut.clk, 2)
     await Timer(100, unit="ns")
 
     for expected in values[:-1]:
