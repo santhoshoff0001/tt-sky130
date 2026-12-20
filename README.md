@@ -40,3 +40,15 @@ The GitHub action will automatically build the ASIC files using [LibreLane](http
   - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
   - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
   - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+
+## Project Summary
+`tt_um_santhoshoff0001_fifo` is an 8-deep by 4-bit synchronous FIFO buffer on SkyWater SKY130 (`1x1` tile) with active-low reset, `full`/`empty` flags, and verified RTL and gate-level `cocotb` tests. See [Week 2 Report](docs/week2.md) for layout metrics and 3D screenshots.
+
+## ASIC Flow Overview
+- **Synthesis:** Turns my Verilog FIFO into SKY130 standard cells and gates.
+- **Floorplan:** Sets the 1x1 die/core box and row sites where cells can live.
+- **Placement:** Drops the FIFO flip-flops and gates into rows to keep wires short.
+- **Clock-tree synthesis (CTS):** Buffers and balances `clk` (plus 11 clock buffers) so clock edges arrive cleanly.
+- **Routing:** Connects all pins across metal layers, with extra buffers added to fix timing/hold.
+- **DRC:** Checks spacing and width rules on the layout (Magic reported `COUNT: 0`).
+- **LVS:** Confirms the physical layout still matches the circuit netlist.
