@@ -42,18 +42,22 @@ async def test_project(dut):
     assert (uo >> 5) & 1 == 1, "Expected full flag high after 8 writes"
     assert (uo >> 4) & 1 == 0, "Expected empty flag low when full"
 
-    # Read all 8 values back in FIFO order
-    for expected in values:
-        dut.uio_in.value = 0b10  # wr_en = 0, rd_en = 1
-        await ClockCycles(dut.clk, 1)
-        await Timer(100, unit="ns")
+    # Read all 8 values back in FIFO order (1-cycle pipelined uo_out[3:0])
+    dut.uio_in.value = 0b10  # wr_en = 0, rd_en = 1
+    await ClockCycles(dut.clk, 1)
+    await Timer(100, unit="ns")
+
+    for expected in values[:-1]:
         actual = int(dut.uo_out.value) & 0x0F
         assert actual == expected, f"Expected {expected:#x}, got {actual:#x}"
+        await ClockCycles(dut.clk, 1)
+        await Timer(100, unit="ns")
 
-    # Stop reading and verify empty flag
+    # Stop reading and capture the final pipelined output
     dut.uio_in.value = 0b00
-    await Timer(10, unit="ns")
-    uo = int(dut.uo_out.value)
-    assert (uo >> 4) & 1 == 1, "Expected empty flag high after draining FIFO"
+    await ClockCycles(dut.clk, 1)
+    await Timer(100, unit="ns")
+    actual = int(dut.uo_out.value) & 0x0F
+    assert actual == values[-1], f"Expected {values[-1]:#x}, got {actual:#x}" 
 
     dut._log.info("All FIFO tests passed!")

@@ -24,6 +24,7 @@ module tt_um_santhoshoff0001_fifo #(
   reg [ADDR_W-1:0] r_ptr_q;
   reg [ADDR_W:0]   count_q;
   reg [WIDTH-1:0]  rd_data_q;
+  reg [WIDTH-1:0] rd_pipe_q;
 
   wire empty = (count_q == {(ADDR_W+1){1'b0}});
   wire full  = (count_q == DEPTH[ADDR_W:0]);
@@ -39,10 +40,13 @@ module tt_um_santhoshoff0001_fifo #(
       r_ptr_q   <= {ADDR_W{1'b0}};
       count_q   <= {(ADDR_W+1){1'b0}};
       rd_data_q <= {WIDTH{1'b0}};
+      rd_pipe_q <= {WIDTH{1'b0}};
       for (i = 0; i < DEPTH; i = i + 1) begin
         mem[i] <= {WIDTH{1'b0}};
       end
-    end else begin
+    end
+    else begin
+      rd_pipe_q <= rd_data_q;
       if (do_write) begin
         mem[w_ptr_q] <= wr_data;
         w_ptr_q      <= w_ptr_q + {{(ADDR_W-1){1'b0}}, 1'b1};
@@ -61,14 +65,14 @@ module tt_um_santhoshoff0001_fifo #(
     end
   end
 
-  assign uo_out[3:0]   = rd_data_q;
+  assign uo_out[3:0]   = rd_pipe_q;
   assign uo_out[4]     = empty;
   assign uo_out[5]     = full;
   assign uo_out[7:6]   = 2'b00;
 
   assign uio_out = 8'b0;
   assign uio_oe  = 8'b0;
-
+  
   wire _unused = &{ena, ui_in[7:4], uio_in[7:2], 1'b0};
 
 endmodule
