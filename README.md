@@ -1,54 +1,31 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# tt_um_santhoshoff0001_fifo - 8x4 Synchronous FIFO (SKY130)
 
-# Tiny Tapeout Verilog Project Template
+An 8-deep, 4-bit-wide synchronous FIFO hardened on the SkyWater 130 nm (SKY130) process using the Tiny Tapeout / LibreLane RTL-to-GDS flow.
 
-- [Read the documentation for project](docs/info.md)
+## Sign-Off Snapshot (CLOCK_PERIOD = 10 ns, 100 MHz)
 
-## What is Tiny Tapeout?
+- **Top module:** `tt_um_santhoshoff0001_fifo` (`1x1` tile)
+- **Read latency:** 2 cycles from `rd_en` (`rd_data_q` + `rd_pipe_q`)
+- **Worst setup slack (`timing__setup__ws`):** `+3.129 ns` (`max_ss_100C_1v60`)
+- **Worst hold slack (`timing__hold__ws`):** `+0.106 ns` (`min_ff_n40C_1v95`)
+- **Utilisation:** `22.16%` (`3654.76 um^2` stdcell / `16493.3 um^2` core; `17954.7 um^2` die)
+- **Instances:** `4088` total / `505` stdcells / `3583` fill cells (`50` sequential, `152` multi-input comb, `0` setup buffers, `43` hold buffers)
+- **GDS artifact (`tt_submission`, 2.12 MB):** https://github.com/santhoshoff0001/tt-sky130/actions/runs/51915147198#artifacts
+- **3D layout viewer:** https://santhoshoff0001.github.io/tt-sky130/
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## Documentation
 
-To learn more and get started, visit https://tinytapeout.com.
+- Week 3 timing sweep and pipelining analysis: [docs/week3.md](docs/week3.md)
+- Week 4 gate-level sign-off, block diagram, pinout, and layout images: [docs/week4.md](docs/week4.md)
 
-## Set up your Verilog project
+## How to Run Locally
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+1. Run the cocotb RTL simulation (requires Python, `cocotb`, and Icarus Verilog):
+   `cd test && make -B`
+2. Inspect final STA, area, and utilisation metrics from a downloaded `GDS_logs` artifact:
+   `grep -E "utilization|__area|setup__ws|hold__ws|design__instance__count" runs/wokwi/final/metrics.json`
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Verification
 
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
-
-## Project Summary
-`tt_um_santhoshoff0001_fifo` is an 8-deep by 4-bit synchronous FIFO buffer on SkyWater SKY130 (`1x1` tile) with active-low reset, `full`/`empty` flags, and verified RTL and gate-level `cocotb` tests. See [Week 2 Report](docs/week2.md) for layout metrics and 3D screenshots.
-
-## ASIC Flow Overview
-- **Synthesis:** Turns my Verilog FIFO into SKY130 standard cells and gates.
-- **Floorplan:** Sets the 1x1 die/core box and row sites where cells can live.
-- **Placement:** Drops the FIFO flip-flops and gates into rows to keep wires short.
-- **Clock-tree synthesis (CTS):** Buffers and balances `clk` (plus 11 clock buffers) so clock edges arrive cleanly.
-- **Routing:** Connects all pins across metal layers, with extra buffers added to fix timing/hold.
-- **DRC:** Checks spacing and width rules on the layout (Magic reported `COUNT: 0`).
-- **LVS:** Confirms the physical layout still matches the circuit netlist.
+- `gds`, `precheck`, `gl_test`, and `viewer` all passed in Actions run [51915147198](https://github.com/santhoshoff0001/tt-sky130/actions/runs/51915147198).
+- Note: GitHub requires signing in to download artifact ZIPs directly, so the public run link above is provided for viewers.

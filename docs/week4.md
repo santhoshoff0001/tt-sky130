@@ -22,11 +22,12 @@
 
 ## Sign-Off Results (CLOCK_PERIOD = 10 ns, 100 MHz)
 
-- Worst setup slack (`timing__setup__ws`): `+3.129 ns`
-- Worst hold slack (`timing__hold__ws`): `+0.106 ns`
-- Instances: `4088` total / `505` stdcells (`50` sequential, `152` multi-input comb, `0` setup buffers, `43` hold buffers)
-- Utilisation: check `runs/wokwi/final/metrics.json` for exact die/core utilisation
-- Verification: `test`, `docs`, and `gds` green on commit `542265f` (add `gl_test`/`precheck` check and GDS artifact URL)
+- Worst setup slack (`timing__setup__ws`): `+3.129 ns` (`max_ss_100C_1v60`)
+- Worst hold slack (`timing__hold__ws`): `+0.106 ns` (`min_ff_n40C_1v95`)
+- Utilisation: `22.16%` (`0.22159`; `3654.76 um^2` stdcell / `16493.3 um^2` core; `17954.7 um^2` die)
+- Instances: `4088` total / `505` stdcells / `3583` fill cells (`50` sequential, `152` multi-input comb, `0` setup buffers, `43` hold buffers)
+- Verification: `gds`, `precheck`, `gl_test`, and `viewer` green in Actions run [51915147198](https://github.com/santhoshoff0001/tt-sky130/actions/runs/51915147198)
+- GDS artifact (`tt_submission`, 2.12 MB): https://github.com/santhoshoff0001/tt-sky130/actions/runs/51915147198#artifacts
 
 ## Layout and Checks
 
